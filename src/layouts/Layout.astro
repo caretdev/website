@@ -19,6 +19,22 @@ const nav = [{url:'products/iris-cdc/',name:'IRIS CDC'},{url:'open-source/',name
   <link rel="icon" href={href('favicon.png')} type="image/png" />
   <link rel="apple-touch-icon" href={href('apple-touch-icon.png')} />
   <title>{title} | CaretDev</title>
+
+  <!-- Google Analytics 4 -->
+  <script
+    is:inline
+    async
+    src="https://www.googletagmanager.com/gtag/js?id=G-E03VNNMY0Y"
+  ></script>
+
+  <script is:inline>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+
+    gtag('js', new Date());
+    gtag('config', 'G-E03VNNMY0Y');
+  </script>
+
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
