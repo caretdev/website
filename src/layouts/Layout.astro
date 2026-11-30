@@ -20,19 +20,13 @@ const nav = [{url:'products/iris-cdc/',name:'IRIS CDC'},{url:'open-source/',name
   <link rel="apple-touch-icon" href={href('apple-touch-icon.png')} />
   <title>{title} | CaretDev</title>
 
-  <!-- Google Analytics 4 -->
-  <script
-    is:inline
-    async
-    src="https://www.googletagmanager.com/gtag/js?id=G-E03VNNMY0Y"
-  ></script>
-
+  <!-- Consent-first GA4: no Google tag loads until the visitor opts in. -->
   <script is:inline>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-
-    gtag('js', new Date());
-    gtag('config', 'G-E03VNNMY0Y');
+    window.caretdevTrack = function(name, params) {
+      if (window.caretdevAnalyticsEnabled && typeof window.gtag === 'function') {
+        window.gtag('event', name, params || {});
+      }
+    };
   </script>
 
 </head>
@@ -57,6 +51,62 @@ const nav = [{url:'products/iris-cdc/',name:'IRIS CDC'},{url:'open-source/',name
     </div>
     <div class="container footer-bottom"><span>© {new Date().getFullYear()} CaretDev. All rights reserved.</span><span><a href={href('privacy/')}>Privacy</a> <span class="footer-dot">·</span> Independent engineering company. InterSystems IRIS is a trademark of InterSystems Corporation.</span></div>
   </footer>
+  <aside id="analytics-consent" aria-label="Analytics preferences" hidden style="position:fixed;bottom:16px;left:16px;right:16px;max-width:650px;margin:auto;z-index:1000;background:#102431;color:#fff;border:1px solid #406070;border-radius:12px;padding:18px;box-shadow:0 8px 28px #0007;font:inherit">
+    <p style="margin:0 0 12px">We use optional Google Analytics cookies to understand how people use CaretDev. You can accept or decline. <a href={href('privacy/')} style="color:#64e2cf;text-decoration:underline">Privacy notice</a>.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:10px">
+      <button id="analytics-accept" type="button" style="padding:9px 15px;border:0;border-radius:6px;background:#48ceb7;color:#08212d;cursor:pointer">Accept analytics</button>
+      <button id="analytics-decline" type="button" style="padding:9px 15px;border:1px solid #9aafbb;border-radius:6px;background:transparent;color:#fff;cursor:pointer">Decline</button>
+    </div>
+  </aside>
+  <script is:inline>
+    (function () {
+      var key = 'caretdev_analytics_consent_v1';
+      var measurementId = 'G-E03VNNMY0Y';
+      var consentBox = document.getElementById('analytics-consent');
+      var preference = null;
+      try { preference = localStorage.getItem(key); } catch (e) {}
+      function enableAnalytics() {
+        if (window.caretdevAnalyticsEnabled) return;
+        window.caretdevAnalyticsEnabled = true;
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function(){ window.dataLayer.push(arguments); };
+        window.gtag('consent', 'default', {
+          analytics_storage: 'denied',
+          ad_storage: 'denied',
+          ad_user_data: 'denied',
+          ad_personalization: 'denied'
+        });
+        window.gtag('consent', 'update', { analytics_storage: 'granted' });
+        window.gtag('js', new Date());
+        window.gtag('config', measurementId);
+        var script = document.createElement('script');
+        script.async = true;
+        script.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId;
+        document.head.appendChild(script);
+      }
+      function setPreference(value) {
+        try { localStorage.setItem(key, value); } catch (e) {}
+        if (consentBox) consentBox.hidden = true;
+        if (value === 'accepted') enableAnalytics();
+      }
+      if (preference === 'accepted') enableAnalytics();
+      else if (preference !== 'declined' && consentBox) consentBox.hidden = false;
+      document.getElementById('analytics-accept')?.addEventListener('click', function(){ setPreference('accepted'); });
+      document.getElementById('analytics-decline')?.addEventListener('click', function(){ setPreference('declined'); });
+      window.caretdevOpenAnalyticsPreferences = function(){
+        if (consentBox) consentBox.hidden = false;
+      };
+      document.addEventListener('click', function(event) {
+        var link = event.target.closest('a[href]');
+        if (!link || !window.caretdevAnalyticsEnabled) return;
+        var href = link.getAttribute('href') || '';
+        if (href === '#early-access') window.caretdevTrack('early_access_click', { product: 'iris_cdc' });
+        else if (/^mailto:/i.test(href)) window.caretdevTrack('contact_click', { method: 'email' });
+        else if (/github\.com\/caretdev/i.test(link.href)) window.caretdevTrack('github_click', { destination: 'github' });
+        else if (/\/contact\/?(?:[?#].*)?$/.test(link.pathname)) window.caretdevTrack('contact_click', { method: 'contact_page' });
+      });
+    })();
+  </script>
   <script>
     const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
     const menu = document.querySelector<HTMLElement>('.nav');
