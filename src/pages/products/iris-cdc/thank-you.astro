@@ -1,0 +1,26 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+---
+<Layout title="IRIS CDC enquiry received" description="Thank you for your interest in CaretDev IRIS CDC.">
+  <section class="page-hero">
+    <div class="container">
+      <span class="pill">IRIS CDC · EARLY ACCESS</span>
+      <h1>Thank you for your interest.</h1>
+      <p class="lede" id="submission-message">If you submitted the form successfully, your enquiry has been sent to our form provider. We will review it and reply by email.</p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="/products/iris-cdc/">Back to IRIS CDC ↗</a>
+        <a class="button button-outline" href="/">CaretDev home</a>
+      </div>
+    </div>
+  </section>
+  <script>
+    let pending = false;
+    try { pending = sessionStorage.getItem('caretdev_cdc_enquiry_pending') === '1'; sessionStorage.removeItem('caretdev_cdc_enquiry_pending'); } catch (e) {}
+    if (pending) {
+      window.caretdevTrack?.('generate_lead', { product: 'iris_cdc', lead_source: 'early_access_form' });
+    } else {
+      const message = document.getElementById('submission-message');
+      if (message) message.textContent = 'This page is shown after an Early Access enquiry. If you have not submitted a request, please use the form on the IRIS CDC page.';
+    }
+  </script>
+</Layout>
